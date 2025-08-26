@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CGPA Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+      max-width: 500px;
+      margin: auto;
+    }
+    input, button, select {
+      padding: 10px;
+      margin: 8px 0;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #subjects div {
+      background: #f9f9f9;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+    }
+    #result {
+      font-size: 18px;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>CGPA Calculator</h2>
+
+    <label for="numSubjects">Enter number of subjects:</label>
+    <input type="number" id="numSubjects" min="1" placeholder="e.g. 5">
+    <button onclick="generateInputs()">Submit</button>
+
+    <div id="subjects"></div>
+    <button id="calcBtn" style="display:none;" onclick="calculateCGPA()">Calculate CGPA</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const gradePoints = {
+      "O": 10,
+      "A+": 9,
+      "A": 8,
+      "B+": 7,
+      "B": 6,
+      "C": 5,
+      "P": 4,
+      "F": 0
+    };
+
+    function generateInputs() {
+      let num = document.getElementById("numSubjects").value;
+      let container = document.getElementById("subjects");
+      container.innerHTML = "";
+
+      if (num <= 0) {
+        alert("Enter a valid number of subjects!");
+        return;
+      }
+
+      for (let i = 1; i <= num; i++) {
+        let div = document.createElement("div");
+        div.innerHTML = `
+          <h4>Subject ${i}</h4>
+          <input type="number" id="credit${i}" placeholder="Enter credit" min="1">
+          <select id="grade${i}">
+            <option value="">Select Grade</option>
+            <option>O</option>
+            <option>A+</option>
+            <option>A</option>
+            <option>B+</option>
+            <option>B</option>
+            <option>C</option>
+            <option>P</option>
+            <option>F</option>
+          </select>
+        `;
+        container.appendChild(div);
+      }
+
+      document.getElementById("calcBtn").style.display = "block";
+    }
+
+    function calculateCGPA() {
+      let num = document.getElementById("numSubjects").value;
+      let totalCredits = 0;
+      let weightedSum = 0;
+
+      for (let i = 1; i <= num; i++) {
+        let credit = parseInt(document.getElementById(`credit${i}`).value);
+        let grade = document.getElementById(`grade${i}`).value;
+
+        if (!credit || !grade) {
+          alert(`Enter details for Subject ${i}`);
+          return;
+        }
+
+        let gp = gradePoints[grade];
+        weightedSum += credit * gp;
+        totalCredits += credit;
+      }
+
+      let cgpa = (weightedSum / totalCredits).toFixed(2);
+      document.getElementById("result").innerText = "Your CGPA is: " + cgpa;
+    }
+  </script>
+</body>
+</html>
